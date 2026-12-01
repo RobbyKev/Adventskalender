@@ -153,6 +153,13 @@ h1{font-weight:700;font-size:34px;line-height:1.1;margin:0;letter-spacing:.01em}
 .tl .st{color:var(--text3);font-size:14px}
 .tl .ok{color:var(--gold)}
 .tl .no{color:#e08a80}
+.calm{margin-top:16px}
+.calm .lbl{display:flex;align-items:center;gap:6px}
+.calm .lbl svg{width:15px;height:15px;color:var(--gold)}
+.calm p.txt{font-size:19px;line-height:1.45;margin:0;letter-spacing:.005em}
+.calm .share{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:0;border:0;background:none;color:var(--gold);font-size:15px;text-decoration:none;cursor:pointer}
+.calm .share svg{width:16px;height:16px}
+.panel+.calm+.sheetcal{margin-top:16px}
 .mode{margin-top:24px;text-align:center;font-size:12px;color:var(--text3)}
 
 /* Blatt von unten, wie in iOS */
@@ -201,6 +208,7 @@ h1{font-weight:700;font-size:34px;line-height:1.1;margin:0;letter-spacing:.01em}
   <div class="vbar" id="vbar" hidden></div>
   <section class="panel count" id="pre" hidden></section>
   <section class="panel count xmas" id="xmas" hidden><p class="lbl">Bis Heiligabend</p><div class="cd" id="cdX"></div></section>
+  <section class="panel calm" id="calm" hidden></section>
   <div class="sheetcal" id="cal"><div class="grid" id="grid"></div></div>
   <section id="admin" hidden></section>
   <section class="board" id="boardBox" hidden>
@@ -324,6 +332,34 @@ const SPRUCH_RESERVE = [
   ["Warum ist der Schneemann so entspannt?","Er weiß: Irgendwann löst sich alles von selbst."],
   ["Warum gehen Engel nie ins Fitnessstudio?","Sie sind schon himmlisch in Form."],
 ];
+/* Für dich heute: ein ruhiger Gedanke pro Tag, für alle gleich, ohne Punkte */
+const GEDANKEN = [
+  ["impuls","Trink heute einen Kaffee oder Tee ganz bewusst. Ohne Handy, nur du und die Tasse."],
+  ["frage","Welcher Geruch erinnert dich sofort an Weihnachten?"],
+  ["dank","Denk an jemanden, der dir dieses Jahr geholfen hat, ohne dass er es weiß."],
+  ["satz","Nicht alles muss bis Weihnachten fertig sein."],
+  ["impuls","Geh heute ein paar Minuten raus und schau in den Himmel. Einfach so."],
+  ["frage","Was weißt du heute, das du vor einem Jahr noch nicht wusstest?"],
+  ["dank","Drei kleine Dinge von heute, die gut waren. Ein warmes Bett zählt auch."],
+  ["satz","Die schönsten Erinnerungen entstehen selten nach Plan."],
+  ["impuls","Mach heute eine Sache ganz langsam. Abwaschen, Zähneputzen, Treppe steigen."],
+  ["frage","Wann hast du zuletzt so richtig laut gelacht?"],
+  ["dank","Welches Essen aus deiner Kindheit macht dich heute noch froh?"],
+  ["satz","Man darf auch im Dezember mal Nein sagen."],
+  ["impuls","Heute Abend das große Licht aus und nur eine Kerze oder Lichterkette an."],
+  ["frage","Was würdest du deinem jüngeren Ich gern sagen?"],
+  ["dank","Denk an einen Ort, an dem du dich zu Hause fühlst."],
+  ["satz","Ein ruhiger Abend ist auch ein guter Abend."],
+  ["impuls","Schreib heute jemandem, einfach weil du gerade an ihn denkst."],
+  ["frage","Welche Tradition möchtest du unbedingt weitergeben?"],
+  ["dank","Was magst du an deinem Zuhause am meisten?"],
+  ["satz","Geschenke vergisst man. Gemeinsame Zeit nicht."],
+  ["impuls","Heute ist der kürzeste Tag. Ab morgen wird es wieder heller, jeden Tag ein kleines bisschen."],
+  ["frage","Worauf freust du dich im neuen Jahr?"],
+  ["dank","Wer hat dich dieses Jahr zum Lachen gebracht?"],
+  ["satz","Schön, dass wir uns haben. Frohe Weihnachten."],
+];
+const GEDANKE_LABEL = {impuls:"Kleiner Impuls", frage:"Zum Nachdenken", dank:"Dankbarkeit", satz:"Gedanke"};
 const getItem = id => String(id).startsWith("b") ? BONUS[+String(id).slice(1)-1] : TAGE[id-1];
 const labelOf = id => String(id).startsWith("b") ? "Überraschung" : `Türchen ${id}`;
 const START_MS = Date.UTC(2026,10,30,23,0,0); // 1.12.2026 00:00 in Berlin
@@ -354,6 +390,7 @@ const I = {
   gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   star:'<svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',
+  candle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.5 2 2 3.2 2 4.2A2 2 0 0 1 12 8a2 2 0 0 1-2-1.8C10 5.2 10.5 4 12 2Z"/><rect x="8" y="10" width="8" height="12" rx="1.5"/></svg>',
   chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
   chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
@@ -442,6 +479,7 @@ function render(){
   const xm = document.getElementById("xmas");
   xm.hidden = pre || (!VORSCHAU && heuteNr()===0);
   if (!xm.hidden) tickXmas();
+  renderCalm(pre);
   renderPre();
   if (pre){ document.getElementById("boardBox").hidden = true; return; }
 
@@ -474,6 +512,18 @@ function rangliste(){
     .sort((a,b)=> b.p-a.p || b.d-a.d || a.n.localeCompare(b.n));
 }
 const pkt = p => `${p} ${p===1?"Punkt":"Punkte"}`;
+function renderCalm(pre){
+  const box = document.getElementById("calm");
+  const tag = heuteNr() || (VORSCHAU ? 1 : 0);
+  if (pre || !tag){ box.hidden = true; return; }
+  const [art, text] = GEDANKEN[tag-1];
+  const msg = `🕯️ *Für dich heute*\n_${GEDANKE_LABEL[art]}_\n\n${text}`;
+  box.hidden = false;
+  box.innerHTML = `<p class="lbl">${I.candle}Für dich heute · ${GEDANKE_LABEL[art]}</p>
+    <p class="txt">${esc(text)}</p>
+    <a class="share" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${I.chat}Mit der Familie teilen</a>`;
+}
+
 function renderBoard(){
   const liste = rangliste();
   const box = document.getElementById("boardBox");
@@ -633,7 +683,7 @@ function personen(){
   return Object.values(p).map(x => ({...x, punkte: pk[x.n]||0})).sort((a,b)=> b.zuletzt-a.zuletzt || a.n.localeCompare(b.n));
 }
 function renderAdmin(){
-  ["vbar","pre","xmas","cal","boardBox","installBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
+  ["vbar","pre","xmas","calm","cal","boardBox","installBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
   const slot = document.getElementById("surpriseSlot"); if (slot) slot.remove();
   document.getElementById("titel").textContent = "Übersicht";
   document.getElementById("whoBtn").hidden = true;
