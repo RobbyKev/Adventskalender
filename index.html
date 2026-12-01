@@ -589,9 +589,12 @@ function openDoor(nr){
   if (done) done.onclick = () => { save(`tage/${nr}/dabei/${me}`, istDabei ? null : true); reopen(); };
   const wa = document.getElementById("waBtn");
   if (wa){
+    const kopf = String(nr).startsWith("b") ? "🎁 *Überraschung*" : `✨ *Türchen ${nr}* 🚪`;
+    const icon = {frage:"💬", foto:"📸", aufgabe:"✅", quiz:"🧠"}[t.typ] || "⭐";
+    const antwort = {frage:"✍️ _Meine Antwort:_ ", foto:"📸 _Mein Foto:_ ", aufgabe:"✅ _Erledigt:_ "}[t.typ] || "";
     const msg = t.typ==="quiz"
-      ? `${labelOf(nr)}: ${t.titel}\n${(tagData(nr).quiz||{})[me]===t.richtig?"Hab's richtig.":"Lag daneben."} Wer noch?`
-      : `${labelOf(nr)} – ${t.titel}\n${t.text}\n\n`;
+      ? `${kopf}\n${icon} *${t.titel}*\n\n${(tagData(nr).quiz||{})[me]===t.richtig ? "🎉 Hab's richtig!" : "🙈 Lag leider daneben"}\n\nWer noch? 👀`
+      : `${kopf}\n${icon} *${t.titel}*\n\n_${t.text.replace(/_/g," ")}_\n\n${antwort}`;
     wa.href = "https://wa.me/?text=" + encodeURIComponent(msg);
     wa.target = "_blank"; wa.rel = "noopener";
     // Wer über WhatsApp antwortet, hat das Türchen erledigt
