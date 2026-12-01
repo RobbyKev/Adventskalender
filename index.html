@@ -458,11 +458,11 @@ function render(){
   renderBoard();
 }
 
-/* Punkte: Quiz richtig = 1, Foto/Frage/Aufgabe erledigt = 1 (auch Überraschungen), Gedanken = 0 */
+/* Punkte ab 1.12.: Quiz richtig = 1, Foto/Frage/Aufgabe erledigt = 1, Gedanken = 0. Überraschungen zählen nicht. */
 function rangliste(){
   const punkte = {}, dabei = {}, tage = STATE.tage || {};
   Object.entries(tage).forEach(([nr, d]) => {
-    const t = getItem(nr); if (!t) return;
+    const t = getItem(nr); if (!t || String(nr).startsWith("b")) return; // Überraschungen vor dem 1.12. zählen nicht mehr
     Object.keys(d.dabei||{}).forEach(n => {
       dabei[n] = (dabei[n]||0) + 1;
       if (t.typ!=="quiz" && t.typ!=="satz") punkte[n] = (punkte[n]||0) + 1;

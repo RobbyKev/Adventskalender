@@ -8,7 +8,8 @@ Ein Türchen pro Tag für die ganze Familie. Fragen, Fotos, Aufgaben und Schätz
 ## Punkte
 
 - Quiz richtig beantwortet: 1 Punkt
-- Foto, Frage oder Aufgabe als erledigt markiert: 1 Punkt (auch die Überraschungen vor dem 1.12.)
+- Foto, Frage oder Aufgabe als erledigt markiert: 1 Punkt
+- Die Überraschungen vor dem 1.12. zählen nicht, die Rangliste startet am 1.12. bei null
 - Gedanken: keine Punkte
 - Bei Gleichstand liegt vorne, wer öfter dabei war
 
