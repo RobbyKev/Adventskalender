@@ -594,6 +594,8 @@ function openDoor(nr){
       : `${labelOf(nr)} – ${t.titel}\n${t.text}\n\n`;
     wa.href = "https://wa.me/?text=" + encodeURIComponent(msg);
     wa.target = "_blank"; wa.rel = "noopener";
+    // Wer über WhatsApp antwortet, hat das Türchen erledigt
+    if (t.typ!=="quiz" && !istDabei) wa.addEventListener("click", () => { save(`tage/${nr}/dabei/${me}`, true); reopen(); });
   }
   document.getElementById("closeBtn").onclick = closeSheet;
 }
