@@ -160,6 +160,14 @@ h1{font-weight:700;font-size:34px;line-height:1.1;margin:0;letter-spacing:.01em}
 .calm .share{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:0;border:0;background:none;color:var(--gold);font-size:15px;text-decoration:none;cursor:pointer}
 .calm .share svg{width:16px;height:16px}
 .panel+.calm+.sheetcal{margin-top:16px}
+.korr{display:grid;grid-template-columns:1fr 44px 48px 44px;align-items:center;gap:8px;padding:12px 16px;margin-bottom:20px;border-radius:14px;background:var(--glass2)}
+.korr span{font-size:16px}
+.korr small{display:block;font-size:13px;color:var(--text2)}
+.korr b{text-align:center;font-family:var(--round);font-size:24px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.kb{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.12);color:var(--text);font-size:24px;line-height:1;cursor:pointer}
+.kb:active{background:rgba(255,255,255,.22)}
+.tog{border:0;border-radius:15px;padding:6px 12px;font-size:13px;background:rgba(224,189,110,.16);color:var(--gold);cursor:pointer;white-space:nowrap}
+.tog.on{background:var(--gold);color:#1a140a}
 .mode{margin-top:24px;text-align:center;font-size:12px;color:var(--text3)}
 
 /* Blatt von unten, wie in iOS */
@@ -507,6 +515,7 @@ function rangliste(){
     });
     if (t.typ==="quiz" && d.quiz) Object.entries(d.quiz).forEach(([n, idx]) => { if (idx===t.richtig) punkte[n] = (punkte[n]||0) + 1; });
   });
+  Object.entries(STATE.korrektur || {}).forEach(([n,v]) => { if (+v) punkte[n] = (punkte[n]||0) + (+v); });
   return [...new Set([...Object.keys(punkte), ...Object.keys(dabei)])]
     .map(n => ({n, p:punkte[n]||0, d:dabei[n]||0}))
     .sort((a,b)=> b.p-a.p || b.d-a.d || a.n.localeCompare(b.n));
@@ -679,6 +688,7 @@ function personen(){
     Object.entries(d.gesehen||{}).forEach(([n,ts]) => { const x = get(n); x.gesehen++; x.zuletzt = Math.max(x.zuletzt, ts||0); });
     Object.keys(d.quiz||{}).forEach(n => get(n));
   });
+  Object.keys(STATE.korrektur || {}).forEach(n => get(n));
   const pk = {}; rangliste().forEach(r => pk[r.n] = r.p);
   return Object.values(p).map(x => ({...x, punkte: pk[x.n]||0})).sort((a,b)=> b.zuletzt-a.zuletzt || a.n.localeCompare(b.n));
 }
@@ -711,26 +721,39 @@ function renderAdmin(){
 }
 function adminPerson(n){
   const x = personen().find(p => p.n===n); if (!x) return;
+  const offen = Math.max(offenBis(), 0);
   const zeile = (label, id) => {
-    const t = getItem(id), d = tagData(id);
-    let st = `<span class="st">–</span>`;
-    if (t.typ==="quiz" && d.quiz && d.quiz[n] !== undefined) st = d.quiz[n]===t.richtig ? `<span class="ok">richtig</span>` : `<span class="no">falsch</span>`;
-    else if (d.dabei && d.dabei[n]) st = `<span class="ok">erledigt</span>`;
-    else if (d.gesehen && d.gesehen[n]) st = `<span class="st">angeschaut</span>`;
+    const t = getItem(id), d = tagData(id), done = !!(d.dabei && d.dabei[n]);
+    let st;
+    if (t.typ==="quiz") st = d.quiz && d.quiz[n] !== undefined
+      ? (d.quiz[n]===t.richtig ? `<span class="ok">richtig</span>` : `<span class="no">falsch</span>`)
+      : `<span class="st">${d.gesehen && d.gesehen[n] ? "angeschaut" : "–"}</span>`;
+    else if (t.typ==="satz") st = `<span class="st">${done ? "gelesen" : "–"}</span>`;
+    else st = `<button class="tog${done?" on":""}" data-id="${id}">${done ? "erledigt" : (d.gesehen && d.gesehen[n] ? "angeschaut · abhaken" : "abhaken")}</button>`;
     return `<li><span>${label} · ${esc(t.titel)}</span>${st}</li>`;
   };
-  const bis = Math.max(offenBis(), 0);
-  const tuerchen = Array.from({length: bis}, (_,i)=> zeile(`${i+1}`, i+1)).join("");
+  const tuerchen = Array.from({length: offen}, (_,i)=> zeile(`${i+1}`, i+1)).join("");
   const ueber = BONUS.map((_,i)=>"b"+(i+1)).filter(id => { const d = tagData(id); return (d.dabei&&d.dabei[n]) || (d.gesehen&&d.gesehen[n]); })
     .map(id => zeile("Überraschung", id)).join("");
+  const korr = +((STATE.korrektur||{})[n]) || 0;
   const s = document.getElementById("sheet");
   s.innerHTML = `<p class="kicker">${pkt(x.punkte)} · ${x.besuche}× geöffnet</p><h3>${esc(n)}</h3>
     <p style="color:var(--text2);font-size:15px;margin-bottom:16px">Zuletzt ${zeit(x.zuletzt)}</p>
-    ${tuerchen ? `<ul class="tl">${tuerchen}</ul>` : ""}
-    ${ueber ? `<ul class="tl">${ueber}</ul>` : ""}
-    ${!tuerchen && !ueber ? `<p class="lbl">Noch nichts geöffnet</p>` : ""}
+    <div class="korr"><span>Punkte von Hand<small>${korr===0 ? "keine Änderung" : (korr>0?"+":"")+korr+" "+(Math.abs(korr)===1?"Punkt":"Punkte")}</small></span>
+      <button class="kb" data-d="-1" aria-label="Einen Punkt abziehen">−</button><b>${korr>0?"+":""}${korr}</b><button class="kb" data-d="1" aria-label="Einen Punkt dazugeben">+</button></div>
+    ${tuerchen ? `<p class="lbl">Türchen · tippen zum Abhaken oder Zurücknehmen</p><ul class="tl">${tuerchen}</ul>` : ""}
+    ${ueber ? `<p class="lbl">Überraschungen · zählen nicht für Punkte</p><ul class="tl">${ueber}</ul>` : ""}
     <button class="btn link" id="closeBtn">Schließen</button>`;
   openSheet(true);
+  const again = () => setTimeout(()=>adminPerson(n), 500);
+  s.querySelectorAll(".tog").forEach(b => b.onclick = () => {
+    const on = b.classList.contains("on");
+    fb.db.set(fb.db.ref(fb.d, `${DB_PATH}/tage/${b.dataset.id}/dabei/${n}`), on ? null : true); again();
+  });
+  s.querySelectorAll(".kb").forEach(b => b.onclick = () => {
+    const neu = korr + (+b.dataset.d);
+    fb.db.set(fb.db.ref(fb.d, `${DB_PATH}/korrektur/${n}`), neu === 0 ? null : neu); again();
+  });
   document.getElementById("closeBtn").onclick = closeSheet;
 }
 
